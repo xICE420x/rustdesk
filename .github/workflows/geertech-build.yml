@@ -13,6 +13,12 @@ on:
     tags:
       - "geertech-*"
 
+# RustDesk's recipe asks for write access to publish the release. Their own
+# repo allows that by default; a fork's default is read-only, so grant it here
+# (without this GitHub refuses to start the run at all).
+permissions:
+  contents: write
+
 jobs:
   build:
     uses: ./.github/workflows/flutter-build.yml
