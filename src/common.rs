@@ -2531,7 +2531,7 @@ fn load_geertech_remote_only() {
         hard.insert("disable-settings".to_owned(), "Y".to_owned());
     }
     config::BUILTIN_SETTINGS.write().unwrap().insert(
-        config::keys::OPTION_ALLOW_COMMAND_LINE_SETTINGS_WHEN_SETTINGS_DISABLED.to_owned(),
+        keys::OPTION_ALLOW_COMMAND_LINE_SETTINGS_WHEN_SETTINGS_DISABLED.to_owned(),
         "Y".to_owned(),
     );
     let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
