@@ -2515,7 +2515,38 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// GeerTech remote-only build (the ONLY change in this fork).
+///
+/// This build is installed on computers that are only ever connected TO:
+/// - `conn-type = incoming`: no outgoing sessions, the connect pane is gone;
+/// - `disable-settings = Y`: nobody at the computer can change server or password
+///   in the settings screen, while the elevated command line (used by the
+///   owner's setup file: --config / --option / --password) keeps working;
+/// - the owner's own server as the DEFAULT server, so a fresh install already
+///   points at it (still changeable from the elevated command line).
+fn load_geertech_remote_only() {
+    {
+        let mut hard = config::HARD_SETTINGS.write().unwrap();
+        hard.insert("conn-type".to_owned(), "incoming".to_owned());
+        hard.insert("disable-settings".to_owned(), "Y".to_owned());
+    }
+    config::BUILTIN_SETTINGS.write().unwrap().insert(
+        config::keys::OPTION_ALLOW_COMMAND_LINE_SETTINGS_WHEN_SETTINGS_DISABLED.to_owned(),
+        "Y".to_owned(),
+    );
+    let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+    for (k, v) in [
+        ("custom-rendezvous-server", "15.204.81.254"),
+        ("relay-server", "15.204.81.254"),
+        ("api-server", "https://admin.geertechlabs.com"),
+        ("key", "LUf1SGfE3jofrigsE47rG14yO035FOR386jEQCMnefQ="),
+    ] {
+        defaults.insert(k.to_owned(), v.to_owned());
+    }
+}
+
 pub fn load_custom_client() {
+    load_geertech_remote_only();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

@@ -1,0 +1,22 @@
+# GeerTech remote-only build: runs RustDesk's own build recipe on this fork
+# and publishes the (unsigned) installers to a release named after the tag.
+# Start it from the Actions tab (Run workflow), or by pushing a tag geertech-*.
+name: GeerTech remote-only build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish to"
+        default: "geertech-1.5.5"
+  push:
+    tags:
+      - "geertech-*"
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ github.event.inputs.tag || github.ref_name }}
